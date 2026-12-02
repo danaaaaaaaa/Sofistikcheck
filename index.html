@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- iPhone: als App auf dem Home-Bildschirm nutzbar -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sofistik">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1f4e79">
+  <title>Sofistik-Modellierung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="#modellierung" id="home" title="Zum Widerlager">Sofistik-Modellierung</a></h1>
+    <nav class="hauptnav" id="hauptnav">
+      <a href="#modellierung" data-bereich="modellierung">Widerlager</a>
+      <a href="#rahmen" data-bereich="rahmen">Rahmen</a>
+      <a href="#aqua" data-bereich="aqua">Material (AQUA)</a>
+      <a href="#sofistik" data-bereich="sofistik">SOFiSTiK-Auswertungen</a>
+    </nav>
+    <span class="kopf-verlauf" id="kopf-verlauf" hidden>
+      <button type="button" id="kopf-undo" title="Rückgängig" aria-label="Rückgängig" disabled>↶</button>
+      <button type="button" id="kopf-redo" title="Wiederherstellen" aria-label="Wiederherstellen" disabled>↷</button>
+    </span>
+  </header>
+
+  <main>
+    <!-- ===== Modellierung: Widerlager ===== -->
+    <section id="tab-modellierung" class="seite">
+      <div class="eingabe">
+        <div class="slots-block"><span class="slotname">Speicherplätze (benennbar)</span><div id="mo-slots"></div></div>
+        <h2>Betonwiderlager <button type="button" class="info" data-info="modWiderlager">i</button></h2>
+        <p class="hinweis">Schalenmodell: Jedes Bauteil wird in seiner Mittelfläche definiert, die Dicke ergibt den Volumenkörper. Z nach oben, Y quer zur Brückenachse (Mitte = 0), X = 0 an der Vorderseite der Widerlagerwand. Alle Maße in m.</p>
+        <h3>Bodenplatte</h3>
+        <div class="raster">
+          <label><span>Breite quer B [m]</span><input type="number" id="mo-bpB" value="12" min="0" step="any"></label>
+          <label><span>Dicke d [m]</span><input type="number" id="mo-bpD" value="1.5" min="0" step="any"></label>
+          <label><span>Vorsprung vor der Wand [m]</span><input type="number" id="mo-bpLv" value="1.5" min="0" step="any"></label>
+          <label><span>Länge hinter der Wand [m]</span><input type="number" id="mo-bpLh" value="4.5" min="0" step="any"></label>
+        </div>
+        <h3>Widerlagerwand</h3>
+        <div class="raster">
+          <label><span>Dicke [m]</span><input type="number" id="mo-wwT" value="2" min="0" step="any"></label>
+          <label><span>Höhe über OK Bodenplatte [m]</span><input type="number" id="mo-wwH" value="6" min="0" step="any"></label>
+          <label><span>Breite quer [m]</span><input type="number" id="mo-wwB" value="10.5" min="0" step="any"></label>
+        </div>
+        <h3>Kammerwand</h3>
+        <div class="raster">
+          <label><span>Kammerwand</span><select id="mo-kwAn"><option value="ja">vorhanden</option><option value="nein">nicht vorhanden</option></select></label>
+          <label data-nur="mo-kwAn=ja"><span>Dicke [m]</span><input type="number" id="mo-kwT" value="0.6" min="0" step="any"></label>
+          <label data-nur="mo-kwAn=ja"><span>Höhe über OK Widerlagerwand [m]</span><input type="number" id="mo-kwH" value="2" min="0" step="any"></label>
+          <label class="cb" data-nur="mo-kwAn=ja" style="grid-column:1 / -1"><input type="checkbox" id="mo-kwBue"> Rückseite der Kammerwand bündig mit Rückseite der Widerlagerwand</label>
+          <label data-nur="mo-kwAn=ja;mo-kwBue=aus"><span>Mittelebene bei x [m]</span><input type="number" id="mo-kwX" placeholder="Mitte Widerlagerwand" step="any"></label>
+        </div>
+        <h3>Flügelwände</h3>
+        <div class="raster">
+          <label><span>Anordnung</span><select id="mo-fwAn"><option value="beide">beidseitig</option><option value="plus">nur +Y</option><option value="minus">nur −Y</option><option value="keine">keine</option></select></label>
+          <label data-nur="mo-fwAn=!keine"><span>Länge entlang der Wand [m]</span><input type="number" id="mo-fwL" value="4.5" min="0" step="any"></label>
+          <label data-nur="mo-fwAn=!keine"><span>Dicke [m]</span><input type="number" id="mo-fwT" value="0.8" min="0" step="any"></label>
+          <label data-nur="mo-fwAn=!keine"><span>Höhe am Anschluss [m]</span><input type="number" id="mo-fwH1" value="8" min="0" step="any"></label>
+          <label data-nur="mo-fwAn=!keine"><span>Höhe am freien Ende [m]</span><input type="number" id="mo-fwH2" value="3" min="0" step="any"></label>
+          <label data-nur="mo-fwAn=!keine"><span>Winkel nach außen [°] (0 = parallel)</span><input type="number" id="mo-fwW" value="0" min="0" max="89" step="any"></label>
+          <label data-nur="mo-fwAn=!keine"><span>Außenkante beginnt bei x [m]</span><input type="number" id="mo-fwX" placeholder="Wandrückseite" step="any"></label>
+        </div>
+        <h3>Weitere Angaben</h3>
+        <div class="raster">
+          <label><span>Wichte Beton [kN/m³]</span><input type="number" id="mo-gamma" value="25" min="0" step="any"></label>
+          <label><span>Z = 0 an</span><select id="mo-zref"><option value="uk">UK Bodenplatte</option><option value="ok">OK Bodenplatte</option></select></label>
+          <label><span>+X zeigt</span><select id="mo-xrichtung"><option value="hinten">zur Hinterfüllung</option><option value="bruecke">zur Brücke</option></select></label>
+        </div>
+        <button type="button" id="mo-beispiel">Beispiel laden</button>
+      </div>
+      <div class="ergebnisse">
+        <div class="ergtabs" role="tablist">
+          <button type="button" class="aktiv" data-pane="ansicht">Ansicht</button>
+          <button type="button" data-pane="kennwerte">Kennwerte</button>
+          <button type="button" data-pane="ausgabe">Sofistik-Ausgabe</button>
+        </div>
+
+        <!-- Ansicht: 3D, Gruppen, Zeichnungen -->
+        <div class="pane aktiv" data-pane="ansicht">
+          <canvas id="mo-3d" style="height:340px; touch-action:none; cursor:grab"></canvas>
+        <p class="hinweis">3D: Ziehen = drehen, Mausrad bzw. zwei Finger = zoomen, Doppelklick = zurücksetzen.
+          <button type="button" data-ansicht3d="-35,25">Isometrie</button> <button type="button" data-ansicht3d="0,90">Grundriss</button>
+          <button type="button" data-ansicht3d="0,0">Vorn (X–Z)</button> <button type="button" data-ansicht3d="90,0">Seite (Y–Z)</button>
+          <select id="mo-darst"><option value="volumen">Volumenkörper (Mittelfläche ± t/2)</option><option value="flaeche">Mittelflächen</option></select>
+          <label class="cb"><input type="checkbox" id="mo-3d-nr"> Punktnummern</label></p>
+        <h3>Gruppen ein-/ausblenden</h3>
+        <div id="mo-gruppen" class="gruppen"></div>
+        <canvas id="mo-grundriss" style="height:240px"></canvas>
+        <canvas id="mo-ansicht" style="height:240px"></canvas>
+        </div>
+
+        <!-- Kennwerte -->
+        <div class="pane" data-pane="kennwerte">
+          <div id="mo-kennwerte"></div>
+        </div>
+
+        <!-- Sofistik-Ausgabe: Reihenfolge der Eingabeblöcke in Sofistik -->
+        <div class="pane" data-pane="ausgabe">
+          <p class="hinweis">Die Blöcke nacheinander in Sofistik einfügen und ausführen: 1 Material, 2 Gruppen, 3 Geometrie.</p>
+          <div class="schritt">
+            <h3><span class="nr-kreis">1</span> Material (AQUA)</h3>
+            <p class="hinweis">Beton, Betonstahl, Norm und Einheiten werden im Bereich <a href="#aqua">Material (AQUA)</a> eingegeben und kopiert.</p>
+          </div>
+          <div class="schritt">
+            <h3><span class="nr-kreis">2</span> Gruppendefinition (SOFIMSHA)</h3>
+            <p><button type="button" id="mo-gruppen-kopieren">Gruppendefinition kopieren</button> <span id="mo-gruppen-kopiert" class="hinweis"></span></p>
+            <pre id="mo-gruppentext" class="code"></pre>
+          </div>
+          <div class="schritt">
+            <h3><span class="nr-kreis">3</span> Geometrie (SOFIMSHC)</h3>
+            <div class="raster">
+            <label><span>Format</span><select id="mo-fmt"><option value="tab">Tabelle (Tab-getrennt)</option><option value="spt">SOFiMSHC (SPT, SLN, SAR)</option></select></label>
+            <label data-nur="mo-fmt=tab"><span>Dezimalzeichen</span><select id="mo-dez"><option value="komma">Komma</option><option value="punkt">Punkt</option></select></label>
+            <label><span>Nummerierung</span><select id="mo-nummer"><option value="element">je Bauteil (101, 201 …)</option><option value="fort">fortlaufend ab 1</option></select></label>
+            <label data-nur="mo-fmt=spt"><span>Materialnummer MNR</span><input type="text" id="mo-sofMnr" value="1"></label>
+            <label data-nur="mo-fmt=spt"><span>Bewehrungsmaterial MBW (leer = weglassen)</span><input type="text" id="mo-sofMbw"></label>
+            <label><span>Z-Achse wie in Sofistik (nach unten)</span><select id="mo-zachse"><option value="x">Drehung um X (y und z umkehren)</option><option value="y">Drehung um Y (x und z umkehren)</option><option value="aus">nicht umrechnen (z nach oben)</option></select></label>
+            <label data-nur="mo-fmt=spt"><span>Netzdichte HMIN [m]</span><input type="text" id="mo-sofHmin" value="0.5"></label>
+            <label data-nur="mo-fmt=spt"><span>Toleranz TOLG / TOLN [m]</span><input type="text" id="mo-sofTol" value="0.01"></label>
+            <label data-nur="mo-fmt=spt"><span>MESH</span><input type="text" id="mo-sofMesh" value="1.0"></label>
+            <label data-nur="mo-fmt=spt"><span>Gruppendivisor GDIV</span><input type="text" id="mo-sofGdiv" value="100000"></label>
+            <label class="cb" data-nur="mo-fmt=spt" style="grid-column:1 / -1"><input type="checkbox" id="mo-sofMctl"> Regelmäßige Vernetzung (MCTL REGM) ausgeben</label>
+            <label class="cb" data-nur="mo-fmt=spt" style="grid-column:1 / -1"><input type="checkbox" id="mo-sofBett"> Gebettete Bauteile (Bodenplatte): Bettung CB / CT ausgeben</label>
+            <label data-nur="mo-fmt=spt;mo-sofBett=an"><span>CB (Bettung quer, z. B. #ks_V)</span><input type="text" id="mo-sofCB"></label>
+            <label data-nur="mo-fmt=spt;mo-sofBett=an"><span>CT (Bettung tangential, z. B. #ks_H)</span><input type="text" id="mo-sofCT"></label>
+          </div>
+            <p><button type="button" id="mo-alle-komplett" data-nur="mo-fmt=spt">Kompletter SOFiMSHC-Block</button>
+              <button type="button" id="mo-alle-punkte">Nur Punkte</button> <button type="button" id="mo-alle-flaechen">Nur Flächen</button> <span id="mo-kopiert" class="hinweis"></span></p>
+            <p class="hinweis">Punkte = SPT, Flächen = SLN (Randlinien) + SAR (Strukturflächen mit Gruppe, Dicke in mm und Umrandung aus den Liniennummern). Gruppen: frei = Bauteil, Überlappung = Bauteil + 10. Die Materialnummern müssen zum AQUA-Block passen. Ausgabe, Tabellen, Punktbeschriftung und Achsenkreuz verwenden die Sofistik-Achsen (z nach unten, durch Drehung um die gewählte Achse); das Modell ist zur besseren Lesbarkeit aufrecht gezeichnet.</p>
+          </div>
+          <details class="auszug">
+            <summary>Koordinatentabellen je Bauteil (Zeile anklicken markiert den Punkt in der Ansicht)</summary>
+            <div id="mo-tabellen"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Modellierung: Rahmen ===== -->
+    <section id="tab-rahmen" class="seite">
+      <div class="eingabe">
+        <div class="slots-block"><span class="slotname">Speicherplätze (benennbar)</span><div id="ra-slots"></div></div>
+        <h2>Rahmenbauwerk <button type="button" class="info" data-info="modRahmen">i</button></h2>
+        <p class="hinweis">Schalenmodell: Mittelflächen in den Systemlinien der Wände, Sohle/Fundament und Decke, die Dicke ergibt den Volumenkörper. Querschnitt in der X–Z-Ebene (X = 0 an der linken Innenkante), Z nach oben, Y = Bauwerkslänge (0 bis L). Alle Maße in m.</p>
+        <div class="raster">
+          <label style="grid-column:1 / -1"><span>Art</span><select id="ra-art"><option value="voll">Vollrahmen (mit Sohlplatte)</option><option value="halb">Halbrahmen (Wände auf Fundamenten)</option></select></label>
+        </div>
+        <h3>Abmessungen</h3>
+        <div class="raster">
+          <label><span>Lichte Weite [m]</span><input type="number" id="ra-W" value="8" min="0" step="any"></label>
+          <label><span>Lichte Höhe [m]</span><input type="number" id="ra-H" value="5" min="0" step="any"></label>
+          <label><span>Länge des Bauwerks [m]</span><input type="number" id="ra-L" value="12" min="0" step="any"></label>
+          <label><span>Wanddicke [m]</span><input type="number" id="ra-tw" value="0.8" min="0" step="any"></label>
+          <label><span>Deckendicke [m]</span><input type="number" id="ra-dD" value="0.9" min="0" step="any"></label>
+        </div>
+        <h3 data-nur="ra-art=voll">Sohlplatte</h3>
+        <div class="raster" data-nur="ra-art=voll">
+          <label><span>Dicke [m]</span><input type="number" id="ra-dS" value="0.9" min="0" step="any"></label>
+          <label><span>Überstand über Wandachse [m]</span><input type="number" id="ra-so" value="0" min="0" step="any"></label>
+        </div>
+        <h3 data-nur="ra-art=halb">Fundamente (je Wand)</h3>
+        <div class="raster" data-nur="ra-art=halb">
+          <label><span>Höhe [m]</span><input type="number" id="ra-fh" value="1.2" min="0" step="any"></label>
+          <label><span>Überstand außen [m]</span><input type="number" id="ra-fa" value="0.5" min="0" step="any"></label>
+          <label><span>Überstand innen [m]</span><input type="number" id="ra-fi" value="0.5" min="0" step="any"></label>
+        </div>
+        <h3>Weitere Angaben</h3>
+        <div class="raster">
+          <label><span>Wichte Beton [kN/m³]</span><input type="number" id="ra-gamma" value="25" min="0" step="any"></label>
+          <label><span>Z = 0 an</span><select id="ra-zref"><option value="uk">Unterkante Bauwerk</option><option value="ok">OK Sohle / Fundament (lichte Höhe)</option></select></label>
+        </div>
+        <button type="button" id="ra-beispiel">Beispiel laden</button>
+      </div>
+      <div class="ergebnisse">
+        <div class="ergtabs" role="tablist">
+          <button type="button" class="aktiv" data-pane="ansicht">Ansicht</button>
+          <button type="button" data-pane="kennwerte">Kennwerte</button>
+          <button type="button" data-pane="ausgabe">Sofistik-Ausgabe</button>
+        </div>
+
+        <!-- Ansicht: 3D, Gruppen, Zeichnungen -->
+        <div class="pane aktiv" data-pane="ansicht">
+          <canvas id="ra-3d" style="height:340px; touch-action:none; cursor:grab"></canvas>
+        <p class="hinweis">3D: Ziehen = drehen, Mausrad bzw. zwei Finger = zoomen, Doppelklick = zurücksetzen.
+          <button type="button" data-ansicht3d="-35,25">Isometrie</button> <button type="button" data-ansicht3d="0,90">Grundriss</button>
+          <button type="button" data-ansicht3d="0,0">Vorn (X–Z)</button> <button type="button" data-ansicht3d="90,0">Seite (Y–Z)</button>
+          <select id="ra-darst"><option value="volumen">Volumenkörper (Mittelfläche ± t/2)</option><option value="flaeche">Mittelflächen</option></select>
+          <label class="cb"><input type="checkbox" id="ra-3d-nr"> Punktnummern</label></p>
+        <h3>Gruppen ein-/ausblenden</h3>
+        <div id="ra-gruppen" class="gruppen"></div>
+        <canvas id="ra-grundriss" style="height:240px"></canvas>
+        <canvas id="ra-ansicht" style="height:240px"></canvas>
+        </div>
+
+        <!-- Kennwerte -->
+        <div class="pane" data-pane="kennwerte">
+          <div id="ra-kennwerte"></div>
+        </div>
+
+        <!-- Sofistik-Ausgabe: Reihenfolge der Eingabeblöcke in Sofistik -->
+        <div class="pane" data-pane="ausgabe">
+          <p class="hinweis">Die Blöcke nacheinander in Sofistik einfügen und ausführen: 1 Material, 2 Gruppen, 3 Geometrie.</p>
+          <div class="schritt">
+            <h3><span class="nr-kreis">1</span> Material (AQUA)</h3>
+            <p class="hinweis">Beton, Betonstahl, Norm und Einheiten werden im Bereich <a href="#aqua">Material (AQUA)</a> eingegeben und kopiert.</p>
+          </div>
+          <div class="schritt">
+            <h3><span class="nr-kreis">2</span> Gruppendefinition (SOFIMSHA)</h3>
+            <p><button type="button" id="ra-gruppen-kopieren">Gruppendefinition kopieren</button> <span id="ra-gruppen-kopiert" class="hinweis"></span></p>
+            <pre id="ra-gruppentext" class="code"></pre>
+          </div>
+          <div class="schritt">
+            <h3><span class="nr-kreis">3</span> Geometrie (SOFIMSHC)</h3>
+            <div class="raster">
+            <label><span>Format</span><select id="ra-fmt"><option value="tab">Tabelle (Tab-getrennt)</option><option value="spt">SOFiMSHC (SPT, SLN, SAR)</option></select></label>
+            <label data-nur="ra-fmt=tab"><span>Dezimalzeichen</span><select id="ra-dez"><option value="komma">Komma</option><option value="punkt">Punkt</option></select></label>
+            <label><span>Nummerierung</span><select id="ra-nummer"><option value="element">je Bauteil (101, 201 …)</option><option value="fort">fortlaufend ab 1</option></select></label>
+            <label data-nur="ra-fmt=spt"><span>Materialnummer MNR</span><input type="text" id="ra-sofMnr" value="1"></label>
+            <label data-nur="ra-fmt=spt"><span>Bewehrungsmaterial MBW (leer = weglassen)</span><input type="text" id="ra-sofMbw"></label>
+            <label><span>Z-Achse wie in Sofistik (nach unten)</span><select id="ra-zachse"><option value="x">Drehung um X (y und z umkehren)</option><option value="y">Drehung um Y (x und z umkehren)</option><option value="aus">nicht umrechnen (z nach oben)</option></select></label>
+            <label data-nur="ra-fmt=spt"><span>Netzdichte HMIN [m]</span><input type="text" id="ra-sofHmin" value="0.5"></label>
+            <label data-nur="ra-fmt=spt"><span>Toleranz TOLG / TOLN [m]</span><input type="text" id="ra-sofTol" value="0.01"></label>
+            <label data-nur="ra-fmt=spt"><span>MESH</span><input type="text" id="ra-sofMesh" value="1.0"></label>
+            <label data-nur="ra-fmt=spt"><span>Gruppendivisor GDIV</span><input type="text" id="ra-sofGdiv" value="100000"></label>
+            <label class="cb" data-nur="ra-fmt=spt" style="grid-column:1 / -1"><input type="checkbox" id="ra-sofMctl"> Regelmäßige Vernetzung (MCTL REGM) ausgeben</label>
+            <label class="cb" data-nur="ra-fmt=spt" style="grid-column:1 / -1"><input type="checkbox" id="ra-sofBett"> Gebettete Bauteile (Sohlplatte, Fundamente): Bettung CB / CT ausgeben</label>
+            <label data-nur="ra-fmt=spt;ra-sofBett=an"><span>CB (Bettung quer, z. B. #ks_V)</span><input type="text" id="ra-sofCB"></label>
+            <label data-nur="ra-fmt=spt;ra-sofBett=an"><span>CT (Bettung tangential, z. B. #ks_H)</span><input type="text" id="ra-sofCT"></label>
+          </div>
+            <p><button type="button" id="ra-alle-komplett" data-nur="ra-fmt=spt">Kompletter SOFiMSHC-Block</button>
+              <button type="button" id="ra-alle-punkte">Nur Punkte</button> <button type="button" id="ra-alle-flaechen">Nur Flächen</button> <span id="ra-kopiert" class="hinweis"></span></p>
+            <p class="hinweis">Punkte = SPT, Flächen = SLN (Randlinien) + SAR (Strukturflächen mit Gruppe, Dicke in mm und Umrandung aus den Liniennummern). Gruppen: frei = Bauteil, Überlappung = Bauteil + 10. Die Materialnummern müssen zum AQUA-Block passen. Ausgabe, Tabellen, Punktbeschriftung und Achsenkreuz verwenden die Sofistik-Achsen (z nach unten, durch Drehung um die gewählte Achse); das Modell ist zur besseren Lesbarkeit aufrecht gezeichnet.</p>
+          </div>
+          <details class="auszug">
+            <summary>Koordinatentabellen je Bauteil (Zeile anklicken markiert den Punkt in der Ansicht)</summary>
+            <div id="ra-tabellen"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===== Material: AQUA ===== -->
+    <section id="tab-aqua" class="seite">
+      <div class="eingabe">
+        <div class="slots-block"><span class="slotname">Speicherplätze (benennbar)</span><div id="aq-slots"></div></div>
+        <h2>Materialdefinition AQUA <button type="button" class="info" data-info="modAqua">i</button></h2>
+        <h3>Beton</h3>
+        <div class="raster">
+          <label><span>Festigkeitsklasse</span><select id="aq-betoKl"></select></label>
+          <label><span>Material-Nr.</span><input type="number" id="aq-betoNr" value="1" min="1" step="1"></label>
+          <label class="cb" style="grid-column:1 / -1"><input type="checkbox" id="aq-ffat" checked> Ermüdungsfestigkeit ffat ausgeben</label>
+        </div>
+        <h3>Betonstahl</h3>
+        <div class="raster">
+          <label><span>Material-Nr.</span><input type="number" id="aq-stahlNr" value="10" min="1" step="1"></label>
+          <label><span>Streckgrenze fyk [N/mm²]</span><input type="number" id="aq-stahlFy" value="500" min="1" step="any"></label>
+          <label><span>Bezeichnung</span><input type="text" id="aq-stahlBez" value="BSt 500S"></label>
+          <label><span>Wärmedehnzahl ALFA [1/K]</span><input type="text" id="aq-alfa" value="1.0E-5"></label>
+        </div>
+        <h3>Norm und Einheiten</h3>
+        <div class="raster">
+          <label><span>Norm</span><input type="text" id="aq-norm" value="DIN"></label>
+          <label><span>Normdatei</span><input type="text" id="aq-normDatei" value="en1992-2004"></label>
+          <label><span>Land (COUN)</span><input type="number" id="aq-coun" value="49" min="0" step="1"></label>
+          <label><span>Kategorie (CAT)</span><select id="aq-cat"><option value="A">A – Fußgänger</option><option value="B">B – Autobahn</option><option value="C">C – Bahn</option></select></label>
+          <label><span>Einheitensystem UNIE</span><input type="number" id="aq-unie" value="2" min="0" step="1"></label>
+          <label><span>Einheitensystem UNIA</span><input type="number" id="aq-unia" value="2" min="0" step="1"></label>
+        </div>
+        <button type="button" id="aq-beispiel">Standardwerte laden</button>
+      </div>
+      <div class="ergebnisse">
+        <h3>AQUA-Block zum Kopieren</h3>
+        <p><button type="button" id="aq-kopieren">Block kopieren</button> <span id="aq-kopiert" class="hinweis"></span></p>
+        <p class="hinweis" id="aq-info"></p>
+        <pre id="aq-text" class="code"></pre>
+      </div>
+    </section>
+
+
+    <!-- ===== SOFiSTiK-Auswertungen ===== -->
+    <section id="tab-sofistik" class="seite sofistik-auswertung">
+      <div class="eingabe">
+        <h2>SOFiSTiK-Auswertungen</h2>
+        <div class="auswertungs-tabs" role="tablist">
+          <button type="button" class="knopf aktiv" data-auswertung="verwindung">Verwindung</button>
+        </div>
+        <h3>Verformungstabelle einfügen</h3>
+        <p class="hinweis">SOFiSTiK-Knotentabelle (KNOT, X, Y, Z, u-Z) und QUAD-Elementtabelle (QUAD, Knot1–Knot4) hier einfügen. Die Tabellen müssen dieselben Knoten-IDs enthalten. Tabulatoren oder Leerzeichen werden unterstützt; Kopfzeilen und Tabellen-Trennzeilen sind zulässig.</p>
+        <label><span>SOFiSTiK-Knoten- und QUAD-Elementtabellen</span>
+          <textarea id="sv-daten" rows="14" placeholder="X [m]&#9;Y [m]&#9;uz [mm]&#10;0&#9;0&#9;0.0&#10;0&#9;1.435&#9;1.2&#10;3&#9;0&#9;0.4&#10;3&#9;1.435&#9;2.1"></textarea>
+        </label>
+        <div class="raster">
+          <label><span>Verschiebung uz</span><select id="sv-einheit"><option value="mm">mm</option><option value="m">m</option></select></label>
+          <label><span>Rechtecklänge [m]</span><input id="sv-laenge" type="number" value="3" min="0.001" step="any"></label>
+          <label><span>Spurweite s [m]</span><input id="sv-spur" type="number" value="1.435" min="0.001" step="any"></label>
+          <label><span>Suchraster [m]</span><input id="sv-schritt" type="number" value="0.25" min="0.01" step="any"></label>
+        </div>
+        <p><button type="button" class="knopf" id="sv-berechnen">Größte Verwindung ermitteln</button>
+          <button type="button" class="knopf" id="sv-leeren">Eingabe leeren</button></p>
+        <p class="hinweis">Koordinatenannahme: X = Brückenlängsrichtung, Y = Querrichtung. uz wird innerhalb der originalen QUAD4-Elemente mit bilinearen isoparametrischen Formfunktionen interpoliert. Die App akzeptiert keine reine Punktwolke als elementgetreue FE-Auswertung.</p>
+      </div>
+      <div class="ergebnisse">
+        <h2>Ergebnis Verwindung</h2>
+        <div id="sv-status" class="ergebnis">Noch keine Berechnung durchgeführt.</div>
+        <div id="sv-ergebnis"></div>
+        <h3>Berechnungsansatz</h3>
+        <div class="ergebnis">
+          <p>Für jedes 3,00 m × s große Rechteck wird die Änderung der Querverformung zwischen den beiden Längsseiten berechnet:</p>
+          <div class="formel">t = | (u<sub>z</sub>(x+L, y+s) − u<sub>z</sub>(x+L, y)) − (u<sub>z</sub>(x, y+s) − u<sub>z</sub>(x, y)) |</div>
+          <p class="hinweis">Die Lage des Rechtecks wird mit der eingestellten Suchrasterweite geprüft; damit ist die gefundene ungünstigste Lage rasterabhängig. Innerhalb jedes QUAD4-Elements wird uz dagegen direkt mit den vier bilinearen isoparametrischen Formfunktionen ausgewertet. Die Auswertung ist eine numerische Auswertung der eingefügten Verformungswerte und ersetzt keine normative Prüfung.</p>
+        </div>
+        <details><summary>Verwendete Eingabedaten</summary><div id="sv-dateninfo"></div></details>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="util.js"></script>
+  <script src="slots.js"></script>
+  <script src="verlauf.js"></script>
+  <script src="trenner.js"></script>
+  <script src="sichtbar.js"></script>
+  <script src="info.js"></script>
+  <script src="modellierung.js"></script>
+  <script src="aqua.js"></script>
+  <script src="sofistik.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
